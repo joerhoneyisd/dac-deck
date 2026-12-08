@@ -158,9 +158,10 @@
   let started = null; // presentation timer start (ms); null while on standby
   const timers = new Map();
 
+  const two = (n) => String(n).padStart(2, '0');
   slides.forEach((s, i) => {
     const pg = s.querySelector('.pg');
-    if (pg) pg.textContent = `${String(i).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
+    if (pg) pg.textContent = `${two(i)} / ${two(count)}`; // used when printing
 
     // assign build order
     let order = 0;
@@ -177,6 +178,44 @@
     for (let i = 1; i <= 7; i++) h += `<span class="w${i >= from && i <= to ? ' f' : ''}">${i}</span>`;
     w.innerHTML = h;
   });
+
+  /* ---------- held in place: one footer on the stage ---------- */
+  const sample = document.querySelector('.slide > footer');
+  const foot = document.createElement('footer');
+  foot.className = 'hold-foot';
+  foot.setAttribute('aria-hidden', 'true');
+  foot.innerHTML = `${sample.firstElementChild.outerHTML}<span class="pg"><span class="pgn"></span><span>/ ${two(count)}</span></span>`;
+  stage.appendChild(foot);
+  const pgn = foot.querySelector('.pgn');
+
+  let holdTimer = null;
+  function hold(n, dir, instant) {
+    const s = slides[n];
+    const hasFoot = !!s.querySelector(':scope > footer');
+
+    // page number rolls: up going forward, down going back
+    const el = document.createElement('span');
+    el.textContent = two(n);
+    const old = pgn.lastElementChild;
+    if (old && !instant && foot.classList.contains('show') && hasFoot) {
+      el.style.transform = `translateY(${dir * 100}%)`;
+      pgn.appendChild(el);
+      el.getBoundingClientRect();
+      el.style.transform = '';
+      old.style.transform = `translateY(${-dir * 100}%)`;
+      setTimeout(() => old.remove(), 460);
+    } else {
+      pgn.replaceChildren(el);
+    }
+
+    // leaving: slide away now. Arriving: slide in once the slide has landed.
+    clearTimeout(holdTimer);
+    if (!hasFoot) foot.classList.remove('show');
+    const arrive = () => {
+      if (hasFoot) foot.classList.add('show');
+    };
+    if (instant) arrive(); else holdTimer = setTimeout(arrive, 420);
+  }
 
   function fit() {
     const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
@@ -209,6 +248,7 @@
     timers.set(inc, setTimeout(() => inc.classList.add('on'), instant ? 30 : 420));
 
     document.body.classList.toggle('on-dark', slides[n].classList.contains('dark'));
+    hold(n, n > prev ? 1 : -1, instant);
     progress.style.transform = `scaleX(${n / count})`;
     history.replaceState(null, '', `#${n}`);
 

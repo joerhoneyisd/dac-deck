@@ -110,6 +110,22 @@ footer {
 }
 .dark footer { border-top-color: var(--night-line); color: #6E7684; }
 
+/* On screen, each slide's own footer only holds its space (and prints).
+   A single copy stays put on the stage while slides move. */
+.js .slide > footer { visibility: hidden; }
+.hold-foot {
+  position: absolute; left: 100px; right: 100px; bottom: 0; z-index: 3;
+  transform: translateY(100%);
+  transition: transform var(--dur) var(--ease), color 640ms linear, border-color 640ms linear;
+}
+.hold-foot.show { transform: translateY(0); }
+body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
+.hold-foot .pg { display: flex; align-items: center; gap: .5em; }
+.hold-foot .pgn { position: relative; overflow: hidden; height: 1.6em; width: 1.4em; }
+.hold-foot .pgn span { position: absolute; inset: 0; line-height: 1.6em; text-align: right; transition: transform 420ms var(--ease); }
+.instant .hold-foot, .instant .hold-foot .pgn span { transition: none; }
+
+
 /* ---------- icons ---------- */
 .ico { display: inline-block; width: 56px; height: 56px; color: var(--c, var(--ink)); flex: none; }
 .ico svg { width: 100%; height: 100%; overflow: visible; }
@@ -142,7 +158,6 @@ footer {
 .js .slide:not(.on) [data-a="growy"] { transform: scaleY(0); }
 .js .slide:not(.on) [data-a] { transition: none; }
 [data-a="grow"] { transform-origin: left center; }
-[data-a="growy"] { transform-origin: center bottom; }
 
 /* dividing lines draw along their length (deck.js turns borders into these) */
 .js [data-a="rule"].rt { border-top-color: transparent !important; }
@@ -158,6 +173,7 @@ footer {
 /* timeline week lines grow down after the row's rule */
 .js .gantt .track { transition: background-size var(--dur) var(--ease); transition-delay: calc(var(--d, 0ms) + 240ms); }
 .js .slide:not(.on) .gantt .track { background-size: calc(100% / 7) 0; transition: none; }
+[data-a="growy"] { transform-origin: center bottom; }
 
 /* icons draw part by part */
 .js [data-a="draw"] .p {
@@ -176,7 +192,7 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   .slide, .progress, .js [data-a], .js [data-a="draw"] .p, .js [data-a="draw"] .slideout,
-  .js [data-a="rule"]::after { transition: none !important; }
+  .js [data-a="rule"]::after, .hold-foot, .hold-foot .pgn span { transition: none !important; }
 }
 
 /* ======================================================================
@@ -402,7 +418,8 @@ aside.notes { display: none; }
   .viewport { position: static; display: block; }
   .stage { position: static; transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
   .slide { position: relative; transform: none !important; width: 1600px; height: 900px; break-after: page; page-break-after: always; }
-  .progress, .notes-panel, .slide.standby { display: none; }
+  .progress, .notes-panel, .slide.standby, .hold-foot { display: none; }
+  .js .slide > footer { visibility: visible; }
   .js [data-a], .js .slide [data-a] { transform: none !important; transition: none !important; }
   .js .slide [data-a="draw"] .p { stroke-dashoffset: 0 !important; transition: none !important; }
   .js .slide [data-a="draw"] .slideout { transform: none !important; }
