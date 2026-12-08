@@ -161,7 +161,8 @@
 
   function fit() {
     const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
-    stage.style.transform = `scale(${s})`;
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    document.documentElement.style.setProperty('--slide-w', `${1600 * s}px`);
   }
 
   function go(n, instant) {
@@ -188,6 +189,7 @@
     inc.classList.remove('on');
     timers.set(inc, setTimeout(() => inc.classList.add('on'), instant ? 30 : 420));
 
+    document.body.classList.toggle('on-dark', slides[n].classList.contains('dark'));
     progress.style.transform = `scaleX(${(n + 1) / total})`;
     history.replaceState(null, '', `#${n + 1}`);
     renderNotes();

@@ -36,7 +36,7 @@
 
 html, body {
   height: 100%;
-  background: #0B0D11;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   overflow: hidden;
@@ -44,32 +44,33 @@ html, body {
 }
 
 /* ---------- stage: fixed 1600x900 canvas, scaled to fit ---------- */
-.viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+/* letterbox takes the current slide's colour, so the background runs edge to edge */
+body.on-dark, body.on-dark .viewport { background: var(--night); }
 .stage {
-  position: relative;
+  position: absolute; left: 50%; top: 50%;
   width: 1600px; height: 900px;
-  flex: none;
   overflow: hidden;
   transform-origin: center center;
-  background: var(--paper);
+  transform: translate(-50%, -50%);
 }
 
 .slide {
   position: absolute; inset: 0;
   padding: 72px 100px 0;
   background: var(--paper);
-  transform: translateX(100%);
+  transform: translateX(101%); /* 1% extra so no sub-pixel seam shows at the edges */
   transition: transform 640ms var(--ease);
   display: flex; flex-direction: column;
 }
-.slide.past { transform: translateX(-100%); }
+.slide.past { transform: translateX(-101%); }
 .slide.cur { transform: translateX(0); }
 .slide.dark { background: var(--night); color: var(--white); }
 .instant .slide { transition: none; }
 
 .progress {
-  position: absolute; left: 0; top: 0; height: 4px; z-index: 5;
-  width: 100%;
+  position: fixed; left: 0; top: 0; height: 4px; z-index: 10;
+  width: 100vw; /* spans the window, not the slide */
   background: linear-gradient(90deg, var(--cs), var(--inv));
   transform-origin: left center;
   transform: scaleX(0);
@@ -357,7 +358,9 @@ footer {
 
 /* ---------- speaker notes drawer (press N) ---------- */
 .notes-panel {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  position: fixed; bottom: 0; z-index: 20;
+  /* pinned to the window bottom, as wide as the scaled slide */
+  width: var(--slide-w, 100vw); left: calc(50% - var(--slide-w, 100vw) / 2);
   max-height: 38vh; overflow: auto;
   background: #181B22; color: #D7DCE4; border-top: 1px solid #2A2F39;
   padding: 18px 28px 22px; font: 17px/1.55 var(--sans);
@@ -372,7 +375,7 @@ aside.notes { display: none; }
   @page { size: 1600px 900px; margin: 0; }
   html, body { overflow: visible; height: auto; background: none; }
   .viewport { position: static; display: block; }
-  .stage { transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
+  .stage { position: static; transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
   .slide { position: relative; transform: none !important; width: 1600px; height: 900px; break-after: page; page-break-after: always; }
   .progress, .notes-panel { display: none; }
   .js [data-a], .js .slide [data-a] { transform: none !important; transition: none !important; }
