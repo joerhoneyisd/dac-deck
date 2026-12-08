@@ -136,12 +136,14 @@
   const progress = document.querySelector('.progress');
   const notes = document.querySelector('.notes-panel');
   const total = slides.length;
+  const count = total - 1; // slide 0 is the blank standby slide
   let cur = -1;
+  let started = null; // presentation timer start (ms); null while on standby
   const timers = new Map();
 
   slides.forEach((s, i) => {
     const pg = s.querySelector('.pg');
-    if (pg) pg.textContent = `${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    if (pg) pg.textContent = `${String(i).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
 
     // assign build order
     let order = 0;
@@ -190,8 +192,13 @@
     timers.set(inc, setTimeout(() => inc.classList.add('on'), instant ? 30 : 420));
 
     document.body.classList.toggle('on-dark', slides[n].classList.contains('dark'));
-    progress.style.transform = `scaleX(${(n + 1) / total})`;
-    history.replaceState(null, '', `#${n + 1}`);
+    progress.style.transform = `scaleX(${n / count})`;
+    history.replaceState(null, '', `#${n}`);
+
+    // timer: held at zero on standby, starts on the first move to slide 1
+    if (n === 0) started = null;
+    else if (started === null) started = Date.now();
+    tick();
     renderNotes();
   }
 
@@ -199,7 +206,7 @@
     const a = slides[cur].querySelector('aside.notes');
     const next = slides[cur + 1] && slides[cur + 1].querySelector('h1, h2');
     return {
-      meta: `<span>Slide ${cur + 1} of ${total}</span><span>${next ? 'Next: ' + next.textContent.trim() : 'End'}</span>`,
+      meta: `<span>${cur === 0 ? 'Standby' : `Slide ${cur} of ${count}`}</span><span>${next ? 'Next: ' + next.textContent.replace(/\s+/g, ' ').trim() : 'End'}</span>`,
       body: a ? a.innerHTML : '<p>No notes.</p>'
     };
   }
@@ -214,7 +221,6 @@
      A popup with minimal browser UI that can be dragged to another monitor.
      It is driven from here, so it works from file:// as well as a server. */
   let pop = null;
-  let started = null;
 
   function popOpen() { return pop && !pop.closed; }
 
@@ -247,12 +253,11 @@
 </body></html>`);
     d.close();
     pop.addEventListener('keydown', (e) => onKey(e, true));
-    d.querySelector('.clock').addEventListener('click', () => { started = Date.now(); tick(); });
+    d.querySelector('.clock').addEventListener('click', () => { if (cur > 0) started = Date.now(); tick(); });
     d.querySelectorAll('.size button').forEach((b) => b.addEventListener('click', () => {
       const px = parseFloat(pop.getComputedStyle(d.body).fontSize) + Number(b.dataset.z);
       d.body.style.fontSize = Math.max(14, Math.min(40, px)) + 'px';
     }));
-    if (!started) started = Date.now();
     renderPopup();
     return true;
   }
@@ -267,12 +272,12 @@
   }
 
   function tick() {
-    if (!popOpen() || !started) return;
-    const s = Math.floor((Date.now() - started) / 1000);
+    if (!popOpen()) return;
+    const s = started === null ? 0 : Math.floor((Date.now() - started) / 1000);
     pop.document.querySelector('.clock').textContent =
       `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
-  setInterval(tick, 1000);
+  setInterval(tick, 250);
   addEventListener('beforeunload', () => { if (popOpen()) pop.close(); });
 
   function onKey(e, fromNotes) {
@@ -308,11 +313,11 @@
   });
 
   addEventListener('resize', fit);
-  addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) - 1 || 0));
+  addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) || 0));
   // printing: show every slide fully built
   addEventListener('beforeprint', () => slides.forEach((s) => s.classList.add('on')));
   addEventListener('afterprint', () => slides.forEach((s, i) => i !== cur && s.classList.remove('on')));
 
   fit();
-  go((parseInt(location.hash.slice(1), 10) || 1) - 1, true);
+  go(parseInt(location.hash.slice(1), 10) || 0, true);
 })();

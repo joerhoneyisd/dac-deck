@@ -377,7 +377,7 @@ aside.notes { display: none; }
   .viewport { position: static; display: block; }
   .stage { position: static; transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
   .slide { position: relative; transform: none !important; width: 1600px; height: 900px; break-after: page; page-break-after: always; }
-  .progress, .notes-panel { display: none; }
+  .progress, .notes-panel, .slide.standby { display: none; }
   .js [data-a], .js .slide [data-a] { transform: none !important; transition: none !important; }
   .js .slide [data-a="draw"] .p { stroke-dashoffset: 0 !important; transition: none !important; }
   .js .slide [data-a="draw"] .slideout { transform: none !important; }

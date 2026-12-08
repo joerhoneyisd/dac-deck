@@ -8,11 +8,16 @@ and no internet connection.
 
 Open `index.html` in Chrome or Edge, then press **F** for fullscreen.
 
+The deck opens on a blank **standby** slide (slide 0) in the cover's dark
+colour, so you can arrange screens and the notes window before you start.
+Advance to slide 1 to begin; the notes timer starts then. Going back to
+standby resets the timer to 00:00.
+
 | Key | Action |
 | --- | --- |
 | → · Space · PageDown · click right | Next slide |
 | ← · PageUp · click left third | Previous slide |
-| Home / End | First / last slide |
+| Home / End | Standby / last slide |
 | F | Toggle fullscreen |
 | N | Open speaker notes in their own window |
 
@@ -24,7 +29,7 @@ next slide's title and a running timer (click it to restart). Arrow keys and a
 clicker also work while the notes window has focus. If the browser blocks the
 popup, allow popups for the page or use the drawer that opens at the bottom
 instead. The URL hash tracks the slide
-(`index.html#7`).
+(`index.html#7`; `#0` is standby).
 
 ## Youth Link LA screenshots (optional)
 
