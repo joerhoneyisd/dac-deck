@@ -179,7 +179,7 @@
     w.innerHTML = h;
   });
 
-  /* ---------- held in place: one footer on the stage ---------- */
+  /* ---------- held in place: one footer and one week tracker on the stage ---------- */
   const sample = document.querySelector('.slide > footer');
   const foot = document.createElement('footer');
   foot.className = 'hold-foot';
@@ -188,10 +188,19 @@
   stage.appendChild(foot);
   const pgn = foot.querySelector('.pgn');
 
+  const weeks = document.createElement('div');
+  weeks.className = 'hold-weeks still';
+  weeks.setAttribute('aria-hidden', 'true');
+  weeks.innerHTML = document.querySelector('.slide .weeks').outerHTML;
+  stage.appendChild(weeks);
+  const chips = [...weeks.querySelectorAll('.w')];
+  chips.forEach((c, i) => c.style.setProperty('--i', i));
+
   let holdTimer = null;
   function hold(n, dir, instant) {
     const s = slides[n];
     const hasFoot = !!s.querySelector(':scope > footer');
+    const wk = s.querySelector('.weeks');
 
     // page number rolls: up going forward, down going back
     const el = document.createElement('span');
@@ -208,11 +217,21 @@
       pgn.replaceChildren(el);
     }
 
+    // week tracker: highlight follows the slide; colour shifts chip by chip
+    if (wk) {
+      const from = +wk.dataset.from, to = +wk.dataset.to;
+      weeks.classList.toggle('still', !weeks.classList.contains('show'));
+      weeks.firstElementChild.style.setProperty('--c', wk.style.getPropertyValue('--c'));
+      chips.forEach((c, i) => c.classList.toggle('f', i + 1 >= from && i + 1 <= to));
+    }
+
     // leaving: slide away now. Arriving: slide in once the slide has landed.
     clearTimeout(holdTimer);
     if (!hasFoot) foot.classList.remove('show');
+    if (!wk) weeks.classList.remove('show');
     const arrive = () => {
       if (hasFoot) foot.classList.add('show');
+      if (wk) weeks.classList.add('show');
     };
     if (instant) arrive(); else holdTimer = setTimeout(arrive, 420);
   }

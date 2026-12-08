@@ -110,9 +110,9 @@ footer {
 }
 .dark footer { border-top-color: var(--night-line); color: #6E7684; }
 
-/* On screen, each slide's own footer only holds its space (and prints).
-   A single copy stays put on the stage while slides move. */
-.js .slide > footer { visibility: hidden; }
+/* On screen, each slide's own footer and week tracker only hold their space
+   (and print). A single copy of each stays put on the stage while slides move. */
+.js .slide > footer, .js .slide .weeks { visibility: hidden; }
 .hold-foot {
   position: absolute; left: 100px; right: 100px; bottom: 0; z-index: 3;
   transform: translateY(100%);
@@ -125,6 +125,11 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
 .hold-foot .pgn span { position: absolute; inset: 0; line-height: 1.6em; text-align: right; transition: transform 420ms var(--ease); }
 .instant .hold-foot, .instant .hold-foot .pgn span { transition: none; }
 
+.hold-weeks { position: absolute; top: 72px; right: 100px; z-index: 3; overflow: hidden; padding: 4px 0; }
+.hold-weeks .weeks { position: static; transform: translateY(calc(100% + 20px)); transition: transform var(--dur) var(--ease); }
+.hold-weeks.show .weeks { transform: translateY(0); }
+.hold-weeks .w { transition: background-color 360ms var(--ease), color 360ms var(--ease); transition-delay: calc(var(--i) * 60ms); }
+.hold-weeks.still .w, .instant .hold-weeks .weeks { transition: none; }
 
 /* ---------- icons ---------- */
 .ico { display: inline-block; width: 56px; height: 56px; color: var(--c, var(--ink)); flex: none; }
@@ -192,7 +197,7 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
 
 @media (prefers-reduced-motion: reduce) {
   .slide, .progress, .js [data-a], .js [data-a="draw"] .p, .js [data-a="draw"] .slideout,
-  .js [data-a="rule"]::after, .hold-foot, .hold-foot .pgn span { transition: none !important; }
+  .js [data-a="rule"]::after, .hold-foot, .hold-foot .pgn span, .hold-weeks .weeks, .hold-weeks .w { transition: none !important; }
 }
 
 /* ======================================================================
@@ -418,8 +423,8 @@ aside.notes { display: none; }
   .viewport { position: static; display: block; }
   .stage { position: static; transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
   .slide { position: relative; transform: none !important; width: 1600px; height: 900px; break-after: page; page-break-after: always; }
-  .progress, .notes-panel, .slide.standby, .hold-foot { display: none; }
-  .js .slide > footer { visibility: visible; }
+  .progress, .notes-panel, .slide.standby, .hold-foot, .hold-weeks { display: none; }
+  .js .slide > footer, .js .slide .weeks { visibility: visible; }
   .js [data-a], .js .slide [data-a] { transform: none !important; transition: none !important; }
   .js .slide [data-a="draw"] .p { stroke-dashoffset: 0 !important; transition: none !important; }
   .js .slide [data-a="draw"] .slideout { transform: none !important; }
