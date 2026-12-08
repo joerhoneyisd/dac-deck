@@ -14,9 +14,16 @@ Open `index.html` in Chrome or Edge, then press **F** for fullscreen.
 | ← · PageUp · click left third | Previous slide |
 | Home / End | First / last slide |
 | F | Toggle fullscreen |
-| N | Toggle speaker notes |
+| N | Open speaker notes in their own window |
 
-Clickers that send PageUp/PageDown work. The URL hash tracks the slide
+Clickers that send PageUp/PageDown work.
+
+**Speaker notes.** Press **N** to open the notes in a separate popup window
+that you can drag to another monitor. It shows the current slide's notes, the
+next slide's title and a running timer (click it to restart). Arrow keys and a
+clicker also work while the notes window has focus. If the browser blocks the
+popup, allow popups for the page or use the drawer that opens at the bottom
+instead. The URL hash tracks the slide
 (`index.html#7`).
 
 ## Youth Link LA screenshots (optional)

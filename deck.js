@@ -1,6 +1,6 @@
 /* Arts & Culture discovery deck: navigation, scaling and builds.
    Keys: → / Space / PageDown next · ← / PageUp back · Home / End
-         F fullscreen · N speaker notes                                   */
+         F fullscreen · N speaker notes (opens in its own window)         */
 (() => {
   document.documentElement.classList.add('js');
 
@@ -195,26 +195,102 @@
     renderNotes();
   }
 
-  function renderNotes() {
+  function notesHTML() {
     const a = slides[cur].querySelector('aside.notes');
     const next = slides[cur + 1] && slides[cur + 1].querySelector('h1, h2');
-    notes.innerHTML =
-      `<div class="meta"><span>Slide ${cur + 1} of ${total}</span><span>${next ? 'Next: ' + next.textContent.trim() : 'End'}</span></div>` +
-      (a ? a.innerHTML : '<p>No notes.</p>');
+    return {
+      meta: `<span>Slide ${cur + 1} of ${total}</span><span>${next ? 'Next: ' + next.textContent.trim() : 'End'}</span>`,
+      body: a ? a.innerHTML : '<p>No notes.</p>'
+    };
   }
 
-  addEventListener('keydown', (e) => {
+  function renderNotes() {
+    const n = notesHTML();
+    notes.innerHTML = `<div class="meta">${n.meta}</div>${n.body}`;
+    renderPopup();
+  }
+
+  /* ---------- speaker notes in their own window ----------
+     A popup with minimal browser UI that can be dragged to another monitor.
+     It is driven from here, so it works from file:// as well as a server. */
+  let pop = null;
+  let started = null;
+
+  function popOpen() { return pop && !pop.closed; }
+
+  function openNotesWindow() {
+    if (popOpen()) { pop.focus(); return true; }
+    const w = 720, h = 520;
+    pop = window.open('', 'dac-speaker-notes',
+      `popup=yes,width=${w},height=${h},left=${screenX + 40},top=${screenY + 40}`);
+    if (!pop) return false; // blocked: caller falls back to the drawer
+    const d = pop.document;
+    d.open();
+    d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Speaker notes · Arts & Culture discovery</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #111318; color: #D7DCE4; font: 22px/1.55 "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; padding: 26px 32px 40px; }
+  .bar { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid #2A2F39; margin-bottom: 22px; }
+  .meta { display: flex; flex: 1; justify-content: space-between; gap: 24px; font: 600 13px/1.3 Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #7C8594; }
+  .meta span:last-child { color: #7CC3EE; text-align: right; }
+  .clock { font: 600 22px/1 Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif; letter-spacing: .06em; color: #FFFFFF; cursor: pointer; }
+  .body p + p { margin-top: 16px; }
+  .hint { margin-top: 30px; font-size: 13px; color: #5B6472; }
+  .size { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 6px; }
+  .size button { background: #1C1F26; color: #B9C0CC; border: 0; width: 34px; height: 30px; font: 16px/1 inherit; cursor: pointer; border-radius: 3px; }
+</style></head><body>
+<div class="bar"><div class="meta"></div><div class="clock" title="Click to restart the timer">00:00</div></div>
+<div class="body"></div>
+<p class="hint">← → or a clicker change slides from this window too. Click the timer to restart it.</p>
+<div class="size"><button data-z="-2" aria-label="Smaller text">A−</button><button data-z="2" aria-label="Larger text">A+</button></div>
+</body></html>`);
+    d.close();
+    pop.addEventListener('keydown', (e) => onKey(e, true));
+    d.querySelector('.clock').addEventListener('click', () => { started = Date.now(); tick(); });
+    d.querySelectorAll('.size button').forEach((b) => b.addEventListener('click', () => {
+      const px = parseFloat(pop.getComputedStyle(d.body).fontSize) + Number(b.dataset.z);
+      d.body.style.fontSize = Math.max(14, Math.min(40, px)) + 'px';
+    }));
+    if (!started) started = Date.now();
+    renderPopup();
+    return true;
+  }
+
+  function renderPopup() {
+    if (!popOpen()) return;
+    const n = notesHTML();
+    const d = pop.document;
+    d.querySelector('.meta').innerHTML = n.meta;
+    d.querySelector('.body').innerHTML = n.body;
+    d.defaultView.scrollTo(0, 0);
+  }
+
+  function tick() {
+    if (!popOpen() || !started) return;
+    const s = Math.floor((Date.now() - started) / 1000);
+    pop.document.querySelector('.clock').textContent =
+      `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+  setInterval(tick, 1000);
+  addEventListener('beforeunload', () => { if (popOpen()) pop.close(); });
+
+  function onKey(e, fromNotes) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
     else if (k === 'Home') go(0);
     else if (k === 'End') go(total - 1);
-    else if (k === 'f' || k === 'F') {
+    else if ((k === 'f' || k === 'F') && !fromNotes) {
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     }
-    else if (k === 'n' || k === 'N') notes.classList.toggle('open');
-  });
+    else if ((k === 'n' || k === 'N') && !fromNotes) {
+      // own window; if the browser blocks popups, use the in-page drawer instead
+      if (!openNotesWindow()) notes.classList.toggle('open');
+    }
+  }
+  addEventListener('keydown', (e) => onKey(e, false));
 
   // click: right two-thirds forward, left third back
   document.querySelector('.viewport').addEventListener('click', (e) => {
