@@ -362,15 +362,18 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
 .sections .s { display: flex; gap: 14px; align-items: baseline; border-top: 1px solid var(--line); padding: 14px 0; font-family: var(--serif); font-size: 23px; color: var(--ink); }
 .sections b { font-family: var(--label); font-weight: 600; color: var(--del); font-size: 19px; width: 16px; }
 
-/* 10 · what we need */
-.needs { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 44px; }
-.need .ico { width: 64px; height: 64px; color: var(--cs); }
-.need h4 { font-family: var(--serif); font-weight: 400; font-size: 32px; margin-top: 26px; color: var(--ink); }
-.need .rule { height: 1px; background: var(--line); margin-top: 26px; }
-.need p { margin-top: 18px; font-size: 21px; }
-.why { margin-top: 70px; display: grid; grid-template-columns: 210px 1fr; column-gap: 30px; align-items: baseline; padding-top: 24px; border-top: 1px solid var(--line); }
-.why .label { color: var(--cs); }
-.why p { font-family: var(--serif); font-size: 28px; color: var(--ink); line-height: 1.38; }
+/* 10 · your team's part */
+.roles { display: grid; grid-template-columns: 1fr 500px; column-gap: 90px; align-items: stretch; }
+.roles .flow { margin-top: 18px; }
+.roles .flow .st { padding: 12px 0; }
+.roles .flow .st h4 { font-size: 27px; }
+.roles .flow .st p { font-size: 19px; margin-top: 2px; }
+.time { background: linear-gradient(160deg, #1D72C0, #0B88A4); color: var(--white); border-radius: 6px; padding: 46px; display: flex; flex-direction: column; }
+.time .ico { width: 64px; height: 64px; color: var(--white); }
+.time .label { color: #CFE6F7; margin-top: auto; }
+.time .big { font-family: var(--serif); font-size: 112px; line-height: 1; margin: 18px 0 28px; }
+.time .big small { font-family: var(--label); font-weight: 600; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; margin-left: 14px; }
+.time p { color: #DCEEF9; font-size: 20px; }
 
 /* 11 · cost */
 .cost { display: grid; grid-template-columns: 1fr 560px; column-gap: 80px; align-items: stretch; }
