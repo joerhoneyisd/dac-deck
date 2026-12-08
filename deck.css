@@ -171,7 +171,8 @@ footer {
 .cover .eyebrow { color: var(--sky); }
 .cover h1 { font-size: 86px; line-height: 1.04; margin-top: 64px; }
 .cover h1 .sub { display: block; color: var(--sky); }
-.cover .lede { color: var(--night-text); max-width: 640px; margin-top: 40px; font-size: 27px; }
+.cover .site { margin-top: 30px; font-family: var(--label); font-weight: 600; font-size: 26px; letter-spacing: .06em; color: var(--white); }
+.cover .lede { color: var(--night-text); max-width: 640px; margin-top: 26px; font-size: 27px; }
 .cover .by { margin-top: auto; padding-top: 30px; display: grid; gap: 10px; }
 .cover .by .label { color: #8C95A3; }
 .cover .by .label b { color: var(--white); font-weight: 600; }
@@ -347,6 +348,7 @@ footer {
 
 /* 12 · next steps */
 .next .lede { color: var(--night-text); }
+.next h2 { text-wrap: balance; }
 .nsteps { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; }
 .nstep .ico { width: 64px; height: 64px; color: var(--sky); }
 .nstep .line { height: 1px; background: var(--night-line); margin-top: 28px; }
