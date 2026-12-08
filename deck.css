@@ -132,6 +132,8 @@ footer {
    ====================================================================== */
 .m { overflow: hidden; padding: 4px 0 14px; margin: -4px 0 -14px; }
 .body > .m, .cover .left > .m { flex-shrink: 0; }
+/* transforms skip inline boxes, so masked spans become inline-block */
+:where(.js .m > span[data-a]) { display: inline-block; } /* zero specificity: layout rules still win */
 
 .js [data-a] { transition: transform var(--dur) var(--ease); transition-delay: var(--d, 0ms); }
 .js .slide:not(.on) [data-a="up"] { transform: translateY(calc(100% + 20px)); }
@@ -141,6 +143,21 @@ footer {
 .js .slide:not(.on) [data-a] { transition: none; }
 [data-a="grow"] { transform-origin: left center; }
 [data-a="growy"] { transform-origin: center bottom; }
+
+/* dividing lines draw along their length (deck.js turns borders into these) */
+.js [data-a="rule"].rt { border-top-color: transparent !important; }
+.js [data-a="rule"].rr { border-right-color: transparent !important; }
+.js [data-a="rule"]::after {
+  content: ""; position: absolute; pointer-events: none; background: var(--rule);
+  transition: transform var(--dur) var(--ease); transition-delay: var(--d, 0ms);
+}
+.js .rt::after { left: 0; right: 0; top: -1px; height: 1px; transform-origin: left center; }
+.js .rr::after { top: 0; bottom: 0; right: -1px; width: 1px; transform-origin: center top; }
+.js .slide:not(.on) .rt::after { transform: scaleX(0); transition: none; }
+.js .slide:not(.on) .rr::after { transform: scaleY(0); transition: none; }
+/* timeline week lines grow down after the row's rule */
+.js .gantt .track { transition: background-size var(--dur) var(--ease); transition-delay: calc(var(--d, 0ms) + 240ms); }
+.js .slide:not(.on) .gantt .track { background-size: calc(100% / 7) 0; transition: none; }
 
 /* icons draw part by part */
 .js [data-a="draw"] .p {
@@ -158,7 +175,8 @@ footer {
 .js .slide:not(.on) [data-a="draw"] .slideout { transform: translateX(-12px); transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide, .progress, .js [data-a], .js [data-a="draw"] .p, .js [data-a="draw"] .slideout { transition: none !important; }
+  .slide, .progress, .js [data-a], .js [data-a="draw"] .p, .js [data-a="draw"] .slideout,
+  .js [data-a="rule"]::after { transition: none !important; }
 }
 
 /* ======================================================================
@@ -260,12 +278,14 @@ footer {
 .gantt .miles-label { border-top: 1px solid var(--line); padding-top: 24px; }
 .mile { position: absolute; top: 0; }
 .mile .stem { width: 2px; height: 26px; background: var(--del); position: absolute; left: -1px; top: 0; }
-.mile .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--del); position: absolute; left: -7px; top: 22px; }
-.mile .t { position: absolute; top: 48px; white-space: nowrap; font-size: 20px; color: var(--ink); }
-.mile.l .t { left: 0; }
-.mile.c .t { transform: translateX(-50%); }
-.mile.r .t { right: 22px; }
-.mile.rr .t { right: 0; }
+.mile .dotm { position: absolute; left: -7px; top: 22px; }
+.mile .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--del); }
+.mile .tm { position: absolute; top: 48px; }
+.mile .t { white-space: nowrap; font-size: 20px; color: var(--ink); }
+.mile.l .tm { left: 0; }
+.mile.c .tm { transform: translateX(-50%); }
+.mile.r .tm { right: 22px; }
+.mile.rr .tm { right: 0; }
 .footnote { font-size: 19px; color: var(--muted); }
 
 /* 6 · current state */
@@ -295,7 +315,8 @@ footer {
 /* 8 · analysis */
 .plan { display: grid; grid-template-columns: 380px 1fr 300px 1fr 470px; align-items: center; }
 .plan .ins .it, .plan .outs .it { display: flex; gap: 14px; align-items: center; border-top: 1px solid var(--line); padding: 16px 0; font-size: 22px; color: var(--ink); }
-.plan .ins .it::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+.plan .ins .it span { display: flex; align-items: center; gap: 14px; }
+.plan .ins .it span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
 .plan .outs .it .n { font-family: var(--label); font-weight: 600; color: var(--ana); width: 26px; flex: none; }
 .plan .wire { height: 2px; background: var(--ana); margin: 0 18px; }
 .plan .core { background: linear-gradient(160deg, #7656D6, #5B5FD6); color: var(--white); border-radius: 6px; padding: 34px 30px; height: 300px; display: flex; flex-direction: column; justify-content: space-between; }

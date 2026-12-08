@@ -114,6 +114,23 @@
     m.appendChild(el);
   });
 
+  /* ---------- dividing lines: borders become lines that draw in ----------
+     Any border not already riding on an animated element is redrawn as a
+     line that grows along its length, in build order with its neighbours. */
+  document.querySelectorAll('.slide *').forEach((el) => {
+    if (el.closest('[data-a], footer, aside, .weeks')) return;
+    const cs = getComputedStyle(el);
+    const top = cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0;
+    const right = cs.borderRightStyle !== 'none' && parseFloat(cs.borderRightWidth) > 0;
+    if (!top && !right) return;
+    // read before tagging: computed style is live, and the tag hides the border
+    const colour = top ? cs.borderTopColor : cs.borderRightColor;
+    if (cs.position === 'static') el.style.position = 'relative';
+    el.style.setProperty('--rule', colour);
+    el.dataset.a = 'rule';
+    el.classList.add(top ? 'rt' : 'rr');
+  });
+
   /* ---------- optional Youth Link LA screenshots ---------- */
   const proof = document.querySelector('.proof');
   if (proof) {
