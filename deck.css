@@ -204,6 +204,11 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
    SLIDE LAYOUTS
    ====================================================================== */
 
+/* 0 · standby */
+.standby { justify-content: center; align-items: center; }
+.standby .hint { font-family: var(--label); font-weight: 600; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: #6E7684; }
+.standby .hint b { color: var(--sky); font-weight: 600; letter-spacing: 0; padding: 0 .15em; }
+
 /* 1 · cover */
 .cover { display: grid; grid-template-columns: 1fr 560px; gap: 80px; padding: 110px 100px 100px; }
 .cover .left { display: flex; flex-direction: column; }
