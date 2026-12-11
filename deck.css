@@ -385,7 +385,7 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
 .hbars .tot { font-family: var(--label); font-weight: 600; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); padding-top: 18px; border-top: 1px solid var(--ink); }
 .money { background: linear-gradient(160deg, #171A21, #131A26); color: var(--white); border-radius: 6px; padding: 46px 46px; display: flex; flex-direction: column; overflow: hidden; }
 .money .label { color: var(--sky); }
-.money .big { font-family: var(--serif); font-size: 96px; line-height: 1; margin: 26px 0 40px; }
+.money .big { font-family: var(--serif); font-size: 84px; line-height: 1; margin: 26px 0 40px; }
 .money dl { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 14px 30px; border-top: 1px solid var(--night-line); padding-top: 26px; }
 .money dt { color: #8C95A3; font-size: 20px; }
 .money dd { font-family: var(--label); font-weight: 600; font-size: 22px; letter-spacing: .04em; }
