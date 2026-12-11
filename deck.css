@@ -394,6 +394,7 @@ body.on-dark .hold-foot { border-top-color: var(--night-line); color: #6E7684; }
 /* 12 · next steps */
 .next .lede { color: var(--night-text); }
 .next h2 { text-wrap: balance; }
+.next .sites { display: flex; gap: 36px; margin-top: 18px; font-family: var(--label); font-weight: 600; font-size: 24px; letter-spacing: .06em; color: var(--sky); }
 .nsteps { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; }
 .nstep .ico { width: 64px; height: 64px; color: var(--sky); }
 .nstep .line { height: 1px; background: var(--night-line); margin-top: 28px; }
